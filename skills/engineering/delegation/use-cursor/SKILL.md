@@ -5,7 +5,7 @@ description: Delegate independent codebase analysis, adversarial review, debuggi
 
 # Use Cursor
 
-Run Cursor Agent CLI as an external worker while the parent agent owns scope, safety, verification, and the final answer. Treat Cursor output as evidence to inspect, not as truth.
+Run Cursor Agent CLI as an external worker while the parent agent owns scope, safety, verification, and the final answer. Treat Cursor output as evidence to inspect, not as truth. The shell command is `grok-build` (renamed from `cursor`; `cursor` still works). The wrapper selects the binary.
 
 Use `scripts/run-cursor.sh` for every dispatch. The wrapper enforces the model allowlist and safe baseline flags. For a run that may take more than a brief response, start it through `scripts/start-cursor.sh` so the parent observes a real process and captured final output instead of treating initial silence as failure.
 
@@ -175,7 +175,7 @@ After Cursor exits:
 
 ## Operational notes
 
-- Verify available IDs with `cursor agent --list-models`; do not route dynamically from that list.
+- Verify available IDs with `grok-build agent --list-models` (`cursor agent --list-models` still works if only the old command is installed); do not route dynamically from that list. The wrapper prefers `grok-build` and falls back to `cursor`.
 - Use `--output-format json` so the parent can capture the final result and session ID.
 - Cursor can read, write, delete, and run shell commands. Keep repository permissions restrictive, including denies for `.env*`, private keys, destructive shell commands, and external mutation tools. `--sandbox enabled` and prompt instructions reduce risk but do not replace a reviewed permission configuration.
 - Cursor's documented CLI does not offer a counterpart to Claude's `--strict-mcp-config`. Do not add `--approve-mcps`, plugins, or extra workspace roots. Inspect project/global MCP and permission configuration before dispatch; external mutations remain forbidden unless the user explicitly placed them in scope and all applicable safety checks are satisfied.

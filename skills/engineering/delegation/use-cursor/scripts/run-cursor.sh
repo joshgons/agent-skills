@@ -76,15 +76,21 @@ esac
 [ -d "$workspace" ] || { printf 'Workspace is not a directory: %s\n' "$workspace" >&2; exit 2; }
 workspace=$(cd "$workspace" && pwd -P)
 
-command -v cursor >/dev/null 2>&1 || {
-  printf 'Cursor CLI is not available on PATH\n' >&2
+# The CLI binary was renamed from `cursor` to `grok-build`. `cursor` still
+# works, so prefer the new name and fall back when only the old shim is installed.
+if command -v grok-build >/dev/null 2>&1; then
+  cursor_bin=grok-build
+elif command -v cursor >/dev/null 2>&1; then
+  cursor_bin=cursor
+else
+  printf 'Grok Build CLI is not available on PATH (looked for grok-build, then cursor)\n' >&2
   exit 127
-}
+fi
 
 prompt=$(sed -n '1,$p')
 [ -n "$prompt" ] || { printf 'Prompt must be provided on stdin\n' >&2; exit 2; }
 
-set -- cursor agent \
+set -- "$cursor_bin" agent \
   --print \
   --trust \
   --sandbox enabled \
